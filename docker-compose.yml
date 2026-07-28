@@ -1,0 +1,20 @@
+services:
+  web:
+    build: ./app
+    ports:
+      - "5000:5000"
+    environment:
+      DATABASE_URL: "dbname=books user=books password=books host=db"
+    depends_on:
+      - db
+    mem_limit: 256m
+    cpus: 0.5
+
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: books
+      POSTGRES_USER: books
+      POSTGRES_PASSWORD: books
+    mem_limit: 256m
+    cpus: 0.5
