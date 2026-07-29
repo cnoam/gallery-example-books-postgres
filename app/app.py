@@ -22,8 +22,15 @@ def get_conn():
 
 
 def init_db():
-    # The db container can take a moment to accept connections after startup.
-    for attempt in range(10):
+    # `db`'s image pull + first-run initdb can take well over the 20s this
+    # used to budget (10 attempts * 2s) on a cold ACI start -- observed in
+    # practice causing `web` to exit 1 before `db` was ready, which is
+    # fatal for the whole session since ACI container groups have no
+    # compose-style `depends_on: condition: service_healthy` and this
+    # project's restart_policy is Never (one lost race kills the session
+    # permanently, not just this container). 90s matches the UX's own
+    # "can take up to a minute" cold-start budget with a bit of margin.
+    for attempt in range(45):
         try:
             conn = get_conn()
             break
